@@ -4,6 +4,7 @@ import { Category, WorkType, WorkItem } from '../data/types';
 import { useWorkItems } from '../integrations/useWorkItems';
 import { useSiteTexts } from '../integrations/useSiteTexts';
 import { useIntersectionObserver } from '../integrations/useIntersectionObserver';
+import { splitCleanList } from '../integrations/mediaParser';
 import ProjectDetailModal from '../modals/ProjectDetailModal';
 import MutedYouTubeTeaser from '../ui/MutedYouTubeTeaser';
 import {
@@ -447,6 +448,7 @@ const WidescreenStoryCard: React.FC<WidescreenStoryCardProps> = ({
 }) => {
   const rightMeta = getInsideCardMeta(item, false);
   const badge = getTrackBadgeMeta(item.type);
+  const mainRoles = useMemo(() => splitCleanList(item.role, true), [item.role]);
   const previewMedia = useMemo(
     () => getMutedPreviewEmbedUrl(item),
     [item.id, item.videoUrl, item.previewUrl]
@@ -563,7 +565,7 @@ const WidescreenStoryCard: React.FC<WidescreenStoryCardProps> = ({
       }
       className={`work-card-reveal ${
         isCascadeResetting ? 'is-cascade-reset' : isRevealed ? 'is-inview' : ''
-      } group relative w-full aspect-[16/9] sm:aspect-[2.35/1] md:aspect-[3.1/1] lg:aspect-[3.65/1] rounded-[10px] overflow-hidden bg-neutral-950 cursor-pointer select-none`}
+      } group relative w-full aspect-[16/10] sm:aspect-[2.35/1] md:aspect-[3.1/1] lg:aspect-[3.65/1] rounded-[10px] overflow-hidden bg-neutral-950 cursor-pointer select-none`}
     >
       {/* Inner Oversized Parallax Media Layer (`-top-[7.5%] -bottom-[7.5%]` just like `wowtapes.com` `.c-works__item-media`!) */}
       <div
@@ -609,35 +611,48 @@ const WidescreenStoryCard: React.FC<WidescreenStoryCardProps> = ({
         )}
       </div>
 
-      {/* Subtle Bottom Gradient Scrim */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-black/10 pointer-events-none" />
+      {/* Subtle Bottom & Top Contrast Scrim */}
+      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-black/30 pointer-events-none" />
 
-      {/* Top-Left Track Indicator Badge (`PERSONAL` vs `PARTICIPATION`) */}
+      {/* Top-Left Track Label (Text Only) + Main Role Pills (Option B — `my_role` only) */}
       {!isFramingActive && (
         <div
-          className={`absolute left-5 sm:left-8 md:left-10 top-4 sm:top-6 z-10 pointer-events-none transition-all duration-[1100ms] ease-[cubic-bezier(0.23,1,0.32,1)] ${
+          className={`absolute left-4 sm:left-8 md:left-10 right-4 sm:right-8 md:right-10 top-3.5 sm:top-6 z-10 flex flex-col items-start gap-1 sm:gap-2 pointer-events-none transition-all duration-[1100ms] ease-[cubic-bezier(0.23,1,0.32,1)] ${
             isRevealed ? 'opacity-100 translate-y-0 delay-[140ms]' : 'opacity-0 -translate-y-2 delay-0'
           }`}
         >
-          <span
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-mono-tech text-[10px] font-semibold tracking-[0.12em] uppercase ${badge.pillClass}`}
-          >
+          <span className="font-mono-tech text-[9.5px] sm:text-[10.5px] font-semibold tracking-[0.14em] uppercase text-white/90 drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)] leading-none pl-0.5">
             <span>{badge.short}</span>
-            <span className="opacity-65 hidden sm:inline">· {badge.detail}</span>
+            <span className="opacity-80 hidden sm:inline"> · {badge.detail}</span>
           </span>
+          {mainRoles.length > 0 && (
+            <div
+              data-card-main-roles="true"
+              className="flex flex-wrap items-center gap-1 sm:gap-1.5 max-w-full"
+            >
+              {mainRoles.map((roleLabel) => (
+                <span
+                  key={`${item.id}-cinema-role-${roleLabel}`}
+                  className={`inline-flex items-center px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full font-mono-tech text-[9.5px] sm:text-[10.5px] font-semibold tracking-[0.03em] leading-snug ${badge.pillClass}`}
+                >
+                  {roleLabel}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
       {/* Inside-Card Bottom Split Typography */}
       <div
-        className={`absolute left-5 sm:left-8 md:left-10 right-5 sm:right-8 md:right-10 bottom-5 sm:bottom-7 md:bottom-8 z-10 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-1 sm:gap-6 pointer-events-none transition-all duration-[1200ms] ease-[cubic-bezier(0.23,1,0.32,1)] ${
+        className={`absolute left-4 sm:left-8 md:left-10 right-4 sm:right-8 md:right-10 bottom-3.5 sm:bottom-7 md:bottom-8 z-10 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-0.5 sm:gap-6 pointer-events-none transition-all duration-[1200ms] ease-[cubic-bezier(0.23,1,0.32,1)] ${
           isRevealed ? 'opacity-100 translate-y-0 delay-[180ms]' : 'opacity-0 translate-y-4 delay-0'
         }`}
       >
-        <h3 className="text-lg sm:text-2xl md:text-[27px] font-semibold tracking-tight text-white drop-shadow-xs leading-snug break-keep transition-transform duration-700 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-1.5">
+        <h3 className="text-[15px] sm:text-2xl md:text-[27px] font-semibold tracking-tight text-white drop-shadow-xs leading-tight sm:leading-snug line-clamp-2 sm:line-clamp-none break-keep transition-transform duration-700 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-1.5">
           {item.title}
         </h3>
-        <span className="font-mono-tech text-xs sm:text-[13px] text-white/90 tracking-wide shrink-0">
+        <span className="font-mono-tech text-[11px] sm:text-[13px] text-white/90 tracking-wide truncate sm:overflow-visible sm:shrink-0">
           {rightMeta}
         </span>
       </div>
@@ -684,6 +699,7 @@ const VerticalReelCard: React.FC<VerticalReelCardProps> = ({
 }) => {
   const rightMeta = getInsideCardMeta(item, true);
   const badge = getTrackBadgeMeta(item.type);
+  const mainRoles = useMemo(() => splitCleanList(item.role, true), [item.role]);
   const previewMedia = useMemo(
     () => getMutedPreviewEmbedUrl(item),
     [item.id, item.videoUrl, item.previewUrl]
@@ -788,19 +804,32 @@ const VerticalReelCard: React.FC<VerticalReelCardProps> = ({
         />
       )}
 
-      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/10 pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/30 pointer-events-none" />
 
       {!isFramingActive && (
         <div
-          className={`absolute left-4 sm:left-5 top-4 sm:top-5 z-10 pointer-events-none transition-all duration-[1100ms] ease-[cubic-bezier(0.23,1,0.32,1)] ${
+          className={`absolute left-4 sm:left-5 right-4 sm:right-5 top-4 sm:top-5 z-10 flex flex-col items-start gap-1.5 pointer-events-none transition-all duration-[1100ms] ease-[cubic-bezier(0.23,1,0.32,1)] ${
             isRevealed ? 'opacity-100 translate-y-0 delay-[140ms]' : 'opacity-0 -translate-y-2 delay-0'
           }`}
         >
-          <span
-            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-mono-tech text-[9.5px] font-semibold tracking-[0.12em] uppercase ${badge.pillClass}`}
-          >
-            <span>{badge.short}</span>
+          <span className="font-mono-tech text-[9.5px] font-semibold tracking-[0.14em] uppercase text-white/90 drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)] leading-none pl-0.5">
+            {badge.short}
           </span>
+          {mainRoles.length > 0 && (
+            <div
+              data-card-main-roles="true"
+              className="flex flex-wrap items-center gap-1 max-w-full"
+            >
+              {mainRoles.map((roleLabel) => (
+                <span
+                  key={`${item.id}-vertical-role-${roleLabel}`}
+                  className={`inline-flex items-center px-2 py-0.5 rounded-full font-mono-tech text-[9.5px] font-semibold tracking-[0.02em] leading-snug ${badge.pillClass}`}
+                >
+                  {roleLabel}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
