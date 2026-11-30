@@ -23,6 +23,15 @@ const INTRO_ZOOM_MS = 1000;
 const INTRO_TOTAL_MS = INTRO_SPREAD_MS + INTRO_ZOOM_MS; // 3250ms
 const HERO_REVEAL_MS = 3000; // Unlocks hero choreography cleanly right as `'G'` clears viewport
 
+const detectPortfolioOnlyMode = (): boolean => {
+  if (typeof window === 'undefined') return false;
+  const normalizedPath = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+  const params = new URLSearchParams(window.location.search);
+  const modeParam = (params.get('mode') || '').toLowerCase();
+  const hash = window.location.hash.toLowerCase();
+  return normalizedPath === '/cv' || modeParam === 'cv' || hash === '#cv';
+};
+
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 
 /** Exact cubic-bezier(0.16, 1, 0.3, 1) solver for letter-spread easing. */
@@ -304,6 +313,7 @@ const IntroPortalOverlay: React.FC = React.memo(() => {
 });
 
 const AppContent: React.FC = () => {
+  const [isPortfolioOnlyMode] = useState<boolean>(detectPortfolioOnlyMode);
   const [activeSection, setActiveSection] = useState('home');
   const [showAdmin, setShowAdmin] = useState(false);
   const [navCurtainKey, setNavCurtainKey] = useState<number | null>(null);
@@ -317,11 +327,11 @@ const AppContent: React.FC = () => {
 
   const [isIntroDone, setIsIntroDone] = useState<boolean>(() => {
     if (typeof window === 'undefined') return true;
-    return window.location.hash.startsWith('#work/');
+    return detectPortfolioOnlyMode() || window.location.hash.startsWith('#work/');
   });
   const [isHeroReadyForPortalEnd, setIsHeroReadyForPortalEnd] = useState<boolean>(() => {
     if (typeof window === 'undefined') return true;
-    return window.location.hash.startsWith('#work/');
+    return detectPortfolioOnlyMode() || window.location.hash.startsWith('#work/');
   });
 
   const {
@@ -433,7 +443,9 @@ const AppContent: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    const sections = ['home', 'work', 'services', 'contact'];
+    const sections = isPortfolioOnlyMode
+      ? ['home', 'work']
+      : ['home', 'work', 'services', 'contact'];
     const observerOptions = {
       root: null,
       rootMargin: '-20% 0px -70% 0px',
@@ -454,7 +466,7 @@ const AppContent: React.FC = () => {
     });
 
     return () => observer.disconnect();
-  }, []);
+  }, [isPortfolioOnlyMode]);
 
   const handleSave = async () => {
     const success = await saveChanges();
@@ -533,11 +545,15 @@ const AppContent: React.FC = () => {
       <Navbar
         activeSection={activeSection}
         isIntroActive={!isHeroReadyForPortalEnd}
+        isPortfolioOnly={isPortfolioOnlyMode}
       />
 
       <main>
         <section id="home" key={`home-${routeEnterKeys.home}`}>
-          <HomeSection isHeroRevealed={isHeroRevealed} />
+          <HomeSection
+            isHeroRevealed={isHeroRevealed}
+            isPortfolioOnly={isPortfolioOnlyMode}
+          />
         </section>
 
         <section
@@ -552,29 +568,33 @@ const AppContent: React.FC = () => {
           </div>
         </section>
 
-        <section
-          id="services"
-          className="pb-16 md:pb-28 bg-white scroll-mt-16 relative z-10"
-        >
-          <div
-            key={`services-${routeEnterKeys.services}`}
-            className={routeEnterKeys.services > 0 ? 'animate-route-arrive' : ''}
-          >
-            <ServicesSection />
-          </div>
-        </section>
+        {!isPortfolioOnlyMode && (
+          <>
+            <section
+              id="services"
+              className="pb-16 md:pb-28 bg-white scroll-mt-16 relative z-10"
+            >
+              <div
+                key={`services-${routeEnterKeys.services}`}
+                className={routeEnterKeys.services > 0 ? 'animate-route-arrive' : ''}
+              >
+                <ServicesSection />
+              </div>
+            </section>
 
-        <section
-          id="contact"
-          className="pb-12 md:pb-16 bg-white scroll-mt-16 relative z-10"
-        >
-          <div
-            key={`contact-${routeEnterKeys.contact}`}
-            className={routeEnterKeys.contact > 0 ? 'animate-route-arrive' : ''}
-          >
-            <ContactSection />
-          </div>
-        </section>
+            <section
+              id="contact"
+              className="pb-12 md:pb-16 bg-white scroll-mt-16 relative z-10"
+            >
+              <div
+                key={`contact-${routeEnterKeys.contact}`}
+                className={routeEnterKeys.contact > 0 ? 'animate-route-arrive' : ''}
+              >
+                <ContactSection />
+              </div>
+            </section>
+          </>
+        )}
       </main>
 
       {/* Static Grounded Architectural Copyright Bar */}

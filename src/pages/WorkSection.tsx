@@ -7,6 +7,7 @@ import { useIntersectionObserver } from '../integrations/useIntersectionObserver
 import { splitCleanList } from '../integrations/mediaParser';
 import ProjectDetailModal from '../modals/ProjectDetailModal';
 import MutedYouTubeTeaser from '../ui/MutedYouTubeTeaser';
+import CategoryDropdown from '../ui/CategoryDropdown';
 import {
   buildThumbnailCandidates,
   getClientArtistDisplay,
@@ -1658,18 +1659,11 @@ const WorkSection: React.FC = () => {
                 data-mobile-compact-controls="true"
                 className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 sm:gap-2.5 w-full md:w-auto"
               >
-                <select
-                  aria-label="Filter works by category"
+                <CategoryDropdown
                   value={activeCategory}
-                  onChange={(e) => setActiveCategory(e.target.value)}
-                  className="flex-1 min-w-0 sm:flex-none rounded-lg bg-[#F4F4F2] text-neutral-900 border border-black/8 px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-[10.5px] sm:text-[11px] font-mono-tech uppercase tracking-[0.06em] sm:tracking-[0.1em] truncate focus:outline-none focus:border-neutral-950 cursor-pointer"
-                >
-                  {availableCategories.map((cat) => (
-                    <option key={cat} value={cat}>
-                      {cat === 'All' ? 'All Categories' : cat}
-                    </option>
-                  ))}
-                </select>
+                  options={availableCategories}
+                  onChange={setActiveCategory}
+                />
 
                 <div
                   role="group"

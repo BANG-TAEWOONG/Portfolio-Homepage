@@ -5,6 +5,7 @@ import { smoothScrollTo } from '../integrations/smoothScroll';
 
 interface HomeProps {
   isHeroRevealed?: boolean;
+  isPortfolioOnly?: boolean;
 }
 
 const HERO_CYCLING_WORDS = ['MOVE', 'RESONATE', 'LAST'] as const;
@@ -14,7 +15,10 @@ const detectInitialPublicPrefix = (): boolean => {
   return window.location.pathname.endsWith('local_preview.html');
 };
 
-const HomeSection: React.FC<HomeProps> = ({ isHeroRevealed = true }) => {
+const HomeSection: React.FC<HomeProps> = ({
+  isHeroRevealed = true,
+  isPortfolioOnly = false,
+}) => {
   const { isEditMode } = useSiteTexts();
 
   const [isMuted, setIsMuted] = useState(true);
@@ -44,7 +48,7 @@ const HomeSection: React.FC<HomeProps> = ({ isHeroRevealed = true }) => {
 
   // Smooth vertical masked roll (`MOVE -> RESONATE -> LAST`) every 3.6s after initial text choreography settles
   useEffect(() => {
-    if (!enteredText) return;
+    if (!enteredText || isPortfolioOnly) return;
     let intervalId = 0;
     let clearPrevTimer = 0;
 
@@ -64,7 +68,7 @@ const HomeSection: React.FC<HomeProps> = ({ isHeroRevealed = true }) => {
       window.clearTimeout(clearPrevTimer);
       window.clearInterval(intervalId);
     };
-  }, [enteredText]);
+  }, [enteredText, isPortfolioOnly]);
 
   // Bidirectional Scroll Recede (Scrolling Down into WORKS) & Expansion Return (Scrolling Back Up to Showreel!)
   useEffect(() => {
@@ -179,7 +183,11 @@ const HomeSection: React.FC<HomeProps> = ({ isHeroRevealed = true }) => {
 
         {/* Unhurried Editorial Gradient Scrim */}
         <div
-          className={`pointer-events-none absolute inset-0 bg-gradient-to-t from-black/78 via-black/15 to-black/25 transition-opacity duration-[1800ms] ease-[cubic-bezier(0.165,0.84,0.44,1)] ${
+          className={`pointer-events-none absolute inset-0 ${
+            isPortfolioOnly
+              ? 'bg-gradient-to-t from-black/48 via-transparent to-black/18'
+              : 'bg-gradient-to-t from-black/78 via-black/15 to-black/25'
+          } transition-opacity duration-[1800ms] ease-[cubic-bezier(0.165,0.84,0.44,1)] ${
             enteredText ? 'opacity-100' : 'opacity-25'
           }`}
         />
@@ -196,36 +204,40 @@ const HomeSection: React.FC<HomeProps> = ({ isHeroRevealed = true }) => {
         >
           {/* Bottom-Left: Ambient Eyebrow + Expanding Rule + Studio Intro + Pills */}
           <div className="pointer-events-auto max-w-lg">
-            <div className="flex items-center gap-3 mb-2.5 sm:mb-3">
-              <span className="hero-line-mask !pb-0 !mb-0">
-                <span
-                  className="hero-line-inner font-mono-tech text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-white/60"
-                  style={{ animationDelay: '140ms' }}
+            {!isPortfolioOnly && (
+              <>
+                <div className="flex items-center gap-3 mb-2.5 sm:mb-3">
+                  <span className="hero-line-mask !pb-0 !mb-0">
+                    <span
+                      className="hero-line-inner font-mono-tech text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-white/60"
+                      style={{ animationDelay: '140ms' }}
+                    >
+                      FILM &amp; VISUAL DIRECTION
+                    </span>
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="hero-rule-grow h-px w-10 bg-white/40 hidden sm:inline-block"
+                    style={{ animationDelay: '260ms' }}
+                  />
+                </div>
+
+                <div
+                  className="hero-stagger-fade"
+                  style={{ animationDelay: '520ms' }}
                 >
-                  FILM &amp; VISUAL DIRECTION
-                </span>
-              </span>
-              <span
-                aria-hidden="true"
-                className="hero-rule-grow h-px w-10 bg-white/40 hidden sm:inline-block"
-                style={{ animationDelay: '260ms' }}
-              />
-            </div>
+                  <EditableText
+                    textKey="homeDescription"
+                    as="p"
+                    className="text-xs sm:text-sm md:text-[15px] text-white/90 font-normal leading-relaxed whitespace-pre-line break-keep block"
+                  />
+                </div>
+              </>
+            )}
 
             <div
-              className="hero-stagger-fade"
-              style={{ animationDelay: '520ms' }}
-            >
-              <EditableText
-                textKey="homeDescription"
-                as="p"
-                className="text-xs sm:text-sm md:text-[15px] text-white/90 font-normal leading-relaxed whitespace-pre-line break-keep block"
-              />
-            </div>
-
-            <div
-              className="mt-4 sm:mt-5 flex flex-wrap items-center gap-2.5 sm:gap-3 hero-stagger-fade"
-              style={{ animationDelay: '700ms' }}
+              className={`${isPortfolioOnly ? 'mt-0' : 'mt-4 sm:mt-5'} flex flex-wrap items-center gap-2.5 sm:gap-3 hero-stagger-fade`}
+              style={{ animationDelay: isPortfolioOnly ? '140ms' : '700ms' }}
             >
               <a
                 href="#work"
@@ -265,52 +277,54 @@ const HomeSection: React.FC<HomeProps> = ({ isHeroRevealed = true }) => {
           </div>
 
           {/* Bottom-Right: Monumental Stacked Condensed Display Headline (Staggered Line Masks + Rolling 3rd Word) */}
-          <div className="text-right select-none">
-            <h1 className="text-white font-display text-[clamp(3.3rem,8.8vw,8.8rem)] leading-[0.94] tracking-[-0.01em] uppercase">
-              <span className="hero-line-mask">
-                <span
-                  className="hero-line-inner"
-                  style={{ animationDelay: '160ms' }}
-                >
-                  WE FRAME
+          {!isPortfolioOnly && (
+            <div className="text-right select-none">
+              <h1 className="text-white font-display text-[clamp(3.3rem,8.8vw,8.8rem)] leading-[0.94] tracking-[-0.01em] uppercase">
+                <span className="hero-line-mask">
+                  <span
+                    className="hero-line-inner"
+                    style={{ animationDelay: '160ms' }}
+                  >
+                    WE FRAME
+                  </span>
                 </span>
-              </span>
-              <span className="hero-line-mask">
-                <span
-                  className="hero-line-inner"
-                  style={{ animationDelay: '340ms' }}
-                >
-                  STORIES THAT
+                <span className="hero-line-mask">
+                  <span
+                    className="hero-line-inner"
+                    style={{ animationDelay: '340ms' }}
+                  >
+                    STORIES THAT
+                  </span>
                 </span>
-              </span>
-              <span className="hero-line-mask !pb-[0.16em] !mb-0">
-                <span
-                  className="hero-line-inner"
-                  style={{ animationDelay: '520ms' }}
-                >
-                  <span className="inline-grid overflow-hidden align-bottom justify-items-end">
-                    {prevWordIndex !== null && (
+                <span className="hero-line-mask !pb-[0.16em] !mb-0">
+                  <span
+                    className="hero-line-inner"
+                    style={{ animationDelay: '520ms' }}
+                  >
+                    <span className="inline-grid overflow-hidden align-bottom justify-items-end">
+                      {prevWordIndex !== null && (
+                        <span
+                          key={`exit-${HERO_CYCLING_WORDS[prevWordIndex]}`}
+                          aria-hidden="true"
+                          className="col-start-1 row-start-1 inline-block animate-hero-word-exit"
+                        >
+                          {HERO_CYCLING_WORDS[prevWordIndex]}
+                        </span>
+                      )}
                       <span
-                        key={`exit-${HERO_CYCLING_WORDS[prevWordIndex]}`}
-                        aria-hidden="true"
-                        className="col-start-1 row-start-1 inline-block animate-hero-word-exit"
+                        key={`enter-${HERO_CYCLING_WORDS[wordIndex]}`}
+                        className={`col-start-1 row-start-1 inline-block ${
+                          prevWordIndex !== null ? 'animate-hero-word-enter' : ''
+                        }`}
                       >
-                        {HERO_CYCLING_WORDS[prevWordIndex]}
+                        {HERO_CYCLING_WORDS[wordIndex]}
                       </span>
-                    )}
-                    <span
-                      key={`enter-${HERO_CYCLING_WORDS[wordIndex]}`}
-                      className={`col-start-1 row-start-1 inline-block ${
-                        prevWordIndex !== null ? 'animate-hero-word-enter' : ''
-                      }`}
-                    >
-                      {HERO_CYCLING_WORDS[wordIndex]}
                     </span>
                   </span>
                 </span>
-              </span>
-            </h1>
-          </div>
+              </h1>
+            </div>
+          )}
         </div>
       </div>
     </div>

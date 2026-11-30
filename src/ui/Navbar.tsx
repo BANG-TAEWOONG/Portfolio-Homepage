@@ -5,6 +5,7 @@ import { useSiteTexts } from '../integrations/useSiteTexts';
 interface NavbarProps {
   activeSection: string;
   isIntroActive?: boolean;
+  isPortfolioOnly?: boolean;
 }
 
 const MENU_LINKS = [
@@ -17,7 +18,11 @@ const MENU_LINKS = [
 const Navbar: React.FC<NavbarProps> = ({
   activeSection,
   isIntroActive = false,
+  isPortfolioOnly = false,
 }) => {
+  const visibleMenuLinks = isPortfolioOnly
+    ? MENU_LINKS.filter((item) => item.id === 'home' || item.id === 'work')
+    : MENU_LINKS;
   const { texts } = useSiteTexts();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isPastHero, setIsPastHero] = useState(false);
@@ -131,19 +136,21 @@ const Navbar: React.FC<NavbarProps> = ({
         />
       )}
 
-      {/* Wow Tapes Compact Top-Right Navigation Card (`HOME` · `WORKS` · `SERVICES` · `CONTACT`) */}
+      {/* Wow Tapes Compact Top-Right Navigation Card */}
       <div
         role="dialog"
         aria-modal="false"
         aria-label="Site Navigation"
-        className={`fixed top-2 right-2 sm:top-2.5 sm:right-2.5 z-[155] w-[calc(100vw-16px)] sm:w-[420px] md:w-[440px] rounded-[10px] bg-[#0E0E0E] text-white border border-white/10 shadow-[0_24px_64px_rgba(0,0,0,0.48)] px-7 pt-16 pb-7 flex flex-col justify-between min-h-[460px] sm:min-h-[504px] origin-top-right transition-all duration-700 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+        className={`fixed top-2 right-2 sm:top-2.5 sm:right-2.5 z-[155] w-[calc(100vw-16px)] sm:w-[420px] md:w-[440px] rounded-[10px] bg-[#0E0E0E] text-white border border-white/10 shadow-[0_24px_64px_rgba(0,0,0,0.48)] px-7 pt-16 pb-7 flex flex-col justify-between ${
+          isPortfolioOnly ? 'min-h-[300px] sm:min-h-[340px]' : 'min-h-[460px] sm:min-h-[504px]'
+        } origin-top-right transition-all duration-700 ease-[cubic-bezier(0.23,1,0.32,1)] ${
           isMenuOpen
             ? 'opacity-100 scale-100 translate-y-0 visible pointer-events-auto'
             : 'opacity-0 scale-95 -translate-y-3 invisible pointer-events-none'
         }`}
       >
         <nav className="flex flex-col items-end gap-3.5 text-right mt-1">
-          {MENU_LINKS.map((item, idx) => {
+          {visibleMenuLinks.map((item, idx) => {
             const isActive = activeSection === item.id;
 
             return (
