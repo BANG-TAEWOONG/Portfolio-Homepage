@@ -348,13 +348,14 @@ export interface CreditsResolutionInput {
 const NON_FILM_TOOL_REGEX = /^(excel|power\s*point|microsoft\s*(excel|powerpoint|word)|word|autocad|envato\s*ai)$/i;
 
 /**
- * `use_tools` 문자열에서 비영상 오피스 툴을 제외하고 DaVinci Resolve 모듈을 압축 표기
+ * `use_tools` 문자열에서 비영상 오피스 툴을 제외하고 DaVinci Resolve 4모듈(Edit · Color · Fusion · Fairlight)을 규칙에 맞게 정리
  */
 export const formatToolsPipeline = (rawTools?: string | null): string[] => {
     const tokens = splitCleanList(rawTools, false).filter((t) => !NON_FILM_TOOL_REGEX.test(t.trim()));
     if (tokens.length === 0) return [];
 
-    let hasResolveBase = false;
+    let hasEdit = false;
+    let hasColor = false;
     let hasFusion = false;
     let hasFairlight = false;
     const extras: string[] = [];
@@ -362,10 +363,12 @@ export const formatToolsPipeline = (rawTools?: string | null): string[] => {
     for (const token of tokens) {
         const lower = token.trim().toLowerCase();
         if (lower === 'davinci resolve' || lower === 'davinci resolve studio') {
-            hasResolveBase = true;
-        } else if (lower === 'davinci resolve - fusion' || lower === 'davinci fusion' || lower === 'fusion') {
+            hasEdit = true;
+        } else if (lower === 'davinci resolve color' || lower === 'davinci resolve - color' || lower === 'davinci color') {
+            hasColor = true;
+        } else if (lower === 'davinci resolve fusion' || lower === 'davinci resolve - fusion' || lower === 'davinci fusion' || lower === 'fusion') {
             hasFusion = true;
-        } else if (lower === 'davinci resolve - fairlight' || lower === 'davinci fairlight' || lower === 'fairlight') {
+        } else if (lower === 'davinci resolve fairlight' || lower === 'davinci resolve - fairlight' || lower === 'davinci fairlight' || lower === 'fairlight') {
             hasFairlight = true;
         } else if (lower === 'klingai' || lower === 'kling ai') {
             pushUnique(extras, ['Kling AI']);
@@ -376,19 +379,20 @@ export const formatToolsPipeline = (rawTools?: string | null): string[] => {
         }
     }
 
+    const modules: string[] = [];
+    if (hasEdit) modules.push('Edit');
+    if (hasColor) modules.push('Color');
+    if (hasFusion) modules.push('Fusion');
+    if (hasFairlight) modules.push('Fairlight');
+
     const formatted: string[] = [];
-    if (hasResolveBase) {
-        if (hasFusion || hasFairlight) {
-            const modules = ['Edit', 'Color'];
-            if (hasFusion) modules.push('Fusion');
-            if (hasFairlight) modules.push('Fairlight');
-            formatted.push(`DaVinci Resolve Studio (${modules.join(' · ')})`);
-        } else {
-            formatted.push('DaVinci Resolve Studio');
-        }
-    } else {
-        if (hasFusion) formatted.push('DaVinci Fusion');
-        if (hasFairlight) formatted.push('DaVinci Fairlight');
+    if (modules.length >= 2) {
+        formatted.push(`DaVinci Resolve (${modules.join(' · ')})`);
+    } else if (modules.length === 1) {
+        if (hasEdit) formatted.push('DaVinci Resolve');
+        else if (hasColor) formatted.push('DaVinci Resolve Color');
+        else if (hasFusion) formatted.push('DaVinci Resolve Fusion');
+        else if (hasFairlight) formatted.push('DaVinci Resolve Fairlight');
     }
 
     pushUnique(formatted, extras);
@@ -403,14 +407,14 @@ const normalizeGearToken = (raw: string): string => {
     if (lower === 'a7c2' || lower === 'a7c ii' || lower === 'sony a7c ii') return 'Sony A7C II';
     if (lower === 'mobile' || lower === 'mobile cinema rig') return 'Mobile Cinema Rig';
     if (lower === 'rs 4' || lower === 'rs4' || lower === 'dji rs 4') return 'DJI RS 4';
-    if (lower === 'fe 16-35mm f/2.8 gm ii' || lower === 'sony fe 16-35mm gm ii') return 'Sony FE 16-35mm GM II';
-    if (lower === 'fe 24-70mm f/2.8 gm ii' || lower === 'sony fe 24-70mm gm ii') return 'Sony FE 24-70mm GM II';
-    if (lower === 'fe 70-200mm f/2.8 gm ii' || lower === 'sony fe 70-200mm gm ii') return 'Sony FE 70-200mm GM II';
+    if (/^(?:sony\s+)?fe\s+\d+[\-–]\d+mm.*gm|^gm\s*시리즈$|^sony\s*gm\s*series$/i.test(t)) {
+        return 'Sony GM Series';
+    }
     return t;
 };
 
 /**
- * `set_up` 장비 문자열을 시네마 엔드크레딧 섹션(`Camera`, `Optics`, `Movement & Support`, `Lighting`)으로 분리·압축
+ * `set_up` 장비 문자열을 시네마 엔드크레딧 섹션(`Camera`, `Optics`, `Movement & Support`, `Lighting`, `Audio`)으로 분리
  */
 export const groupEquipmentCredits = (rawSetup?: string | null): CreditItem[] => {
     const tokens = splitCleanList(rawSetup, false).map(normalizeGearToken);
@@ -420,48 +424,28 @@ export const groupEquipmentCredits = (rawSetup?: string | null): CreditItem[] =>
     const optics: string[] = [];
     const movement: string[] = [];
     const lighting: string[] = [];
+    const audio: string[] = [];
 
     for (const item of tokens) {
-        if (/sony\s*(fx|a7|a1|venice|burano)|mobile\s*cinema\s*rig|\bcamera\b|alexa|red\s|komodo|blackmagic\s*(pyxis|pocket|ursa)|lumix|eos\s*[rc]/i.test(item)) {
+        if (/sony\s*(fx\d*|a7\w*|a1|venice|burano)|mobile\s*cinema\s*rig|\bcamera\b|alexa|red\s*(v-?raptor|komodo)|\bkomodo\b|blackmagic\s*(pyxis|pocket|ursa)|lumix|canon\s*eos\s*c\d+|eos\s*[rc]|osmo\s*pocket/i.test(item)) {
             pushUnique(cameras, [item]);
-        } else if (/aputure|nanlite|arri\s*skypanel|orbiter|godox|astera|quasar|light\s*storm|forza|pavo|lighting/i.test(item)) {
+        } else if (/aputure|amaran|nanlite|arri\s*(skypanel|orbiter|m-?series)|orbiter|godox|knowled|astera|quasar|light\s*storm|\bstorm\b|infinibar|forza|pavo|lighting|\bhmi\b/i.test(item)) {
             pushUnique(lighting, [item]);
-        } else if (/rs\s*4|\bgimbal\b|mavic|inspire|drone|sachtler|manfrotto|tripod|crane|float/i.test(item)) {
-            pushUnique(movement, [item]);
-        } else if (/\bgm\b|\bg\s*master\b|\bmm\b|\blens\b|\bprime\b|\bzoom\b|samyang|sigma|zeiss|dzofilm|laowa|sirui|\bfe\s+\d/i.test(item)) {
+        } else if (/sennheiser|mkh|rode\s*(ntg|wireless)|sound\s*devices|mixpre|zoom\s*f-?series/i.test(item)) {
+            pushUnique(audio, [item]);
+        } else if (/\bgm\b|\bg\s*master\b|\bmm\b|\blens\b|\bprime\b|\bzoom\b|samyang|schneider|sigma|tamron|zeiss|cooke|leica|dzofilm|vespid|pictor|atlas|orion|laowa|sirui|anamorphic|summilux|panchro|cp\.3|\bfe\s+\d/i.test(item)) {
             pushUnique(optics, [item]);
         } else {
             pushUnique(movement, [item]);
         }
     }
 
-    // Sony FE GM II 줌 렌즈군 2종 이상 사용 시 한 줄 압축 표기
-    const gmZoomRanges: string[] = [];
-    const otherOptics: string[] = [];
-    for (const lens of optics) {
-        const gmMatch = lens.match(/^Sony\s+FE\s+(16-35|24-70|70-200)mm.*GM\s*II$/i);
-        if (gmMatch) {
-            gmZoomRanges.push(gmMatch[1].replace('-', '–'));
-        } else {
-            otherOptics.push(lens);
-        }
-    }
-
-    const formattedOptics: string[] = [];
-    if (gmZoomRanges.length >= 2) {
-        const orderMap: Record<string, number> = { '16–35': 1, '24–70': 2, '70–200': 3 };
-        gmZoomRanges.sort((a, b) => (orderMap[a] || 99) - (orderMap[b] || 99));
-        formattedOptics.push(`Sony FE ${gmZoomRanges.join(' · ')}mm GM II`);
-        pushUnique(formattedOptics, otherOptics);
-    } else {
-        pushUnique(formattedOptics, optics);
-    }
-
     const result: CreditItem[] = [];
     if (cameras.length > 0) result.push({ role: 'Camera', name: cameras.join(', ') });
-    if (formattedOptics.length > 0) result.push({ role: 'Optics', name: formattedOptics.join(', ') });
+    if (optics.length > 0) result.push({ role: 'Optics', name: optics.join(', ') });
     if (movement.length > 0) result.push({ role: 'Movement & Support', name: movement.join(', ') });
     if (lighting.length > 0) result.push({ role: 'Lighting', name: lighting.join(', ') });
+    if (audio.length > 0) result.push({ role: 'Audio', name: audio.join(', ') });
     return result;
 };
 
@@ -481,6 +465,38 @@ export const summarizeSetupForProse = (rawSetup?: string | null): string => {
         return hasPackage ? `${primaryCam} 시네마 패키지` : primaryCam;
     }
     return grouped[0].name;
+};
+
+/**
+ * 상단 메타데이터 바용 대표 장비 1~2종 요약 생성 (모든 장비 나열 대신 핵심 대표 장비만 추출)
+ * 우선순위: 대표 Camera 1종 + 대표 Optics(렌즈 시리즈) 1종 (Optics 부재 시 Lighting 1종 폴백; 둘 다 부재 시 Movement/Audio 1종)
+ */
+export const summarizeHeadlineGear = (rawSetup?: string | null): string => {
+    const grouped = groupEquipmentCredits(rawSetup);
+    if (grouped.length === 0) return '';
+
+    const firstOf = (role: string): string => {
+        const entry = grouped.find((g) => g.role === role);
+        return entry ? entry.name.split(',')[0].trim() : '';
+    };
+
+    const picks: string[] = [];
+    const cam = firstOf('Camera');
+    const optics = firstOf('Optics');
+    const lighting = firstOf('Lighting');
+    const movement = firstOf('Movement & Support');
+    const audio = firstOf('Audio');
+
+    if (cam) picks.push(cam);
+    if (optics && picks.length < 2) picks.push(optics);
+    if (!optics && lighting && picks.length < 2) picks.push(lighting);
+    if (picks.length === 0) {
+        if (lighting) picks.push(lighting);
+        else if (movement) picks.push(movement);
+        else if (audio) picks.push(audio);
+    }
+
+    return picks.join(' · ');
 };
 
 const mapRoleToFilmCreditTitle = (roleItem: string): string | null => {

@@ -5,9 +5,11 @@ import { getVideoPlatform } from '../integrations/youtubeParser';
 import {
   cleanFieldValue,
   formatRunningTimePrime,
+  formatToolsPipeline,
   getStillFallbackUrl,
   isMeaningfulValue,
   parseProjectStills,
+  summarizeHeadlineGear,
 } from '../integrations/mediaParser';
 import {
   buildThumbnailCandidates,
@@ -332,12 +334,21 @@ const ProjectDetailModal: React.FC<ProjectModalProps> = ({
     return resolveCaseStudyStages(selectedWork);
   }, [selectedWork]);
 
-  // 7. True Film `CREDITS` list (only explicitly entered credits — omit section if empty)
+  // 7. True Film `CREDITS` list (only explicitly entered credits + `use_tools` pipeline if entered — omit section if empty)
   const creditsList = useMemo(() => {
     if (!selectedWork) return [];
-    return selectedWork.credits && selectedWork.credits.length > 0
-      ? selectedWork.credits
-      : [];
+    const base =
+      selectedWork.credits && selectedWork.credits.length > 0
+        ? [...selectedWork.credits]
+        : [];
+    const formattedTools = formatToolsPipeline(selectedWork.tools);
+    if (
+      formattedTools.length > 0 &&
+      !base.some((c) => /^(tools|post\s*\/\s*tools)$/i.test(c.role.trim()))
+    ) {
+      base.push({ role: 'Tools', name: formattedTools.join(', ') });
+    }
+    return base;
   }, [selectedWork]);
 
   const previewMedia = useMemo(() => {
@@ -351,6 +362,7 @@ const ProjectDetailModal: React.FC<ProjectModalProps> = ({
   const platform = getVideoPlatform(selectedWork.videoUrl);
   const editorialDescription = resolveEditorialDescription(selectedWork);
   const resolvedFocal = focalPoint || selectedWork.focalPoint || '50% 50%';
+  const headlineGear = summarizeHeadlineGear(selectedWork.setup);
 
   const clientDisplay =
     getClientArtistDisplay(selectedWork) || 'Original Project';
@@ -646,9 +658,13 @@ const ProjectDetailModal: React.FC<ProjectModalProps> = ({
             </div>
           </section>
 
-          {/* 4. Top Metadata Hairline Grid (`Client` | `Category` | `Format` | `Release Date`) */}
+          {/* 4. Top Metadata Hairline Grid (`Client` | `Category` | `Format` | `Release Date` | `Gear`[1-2 representative items if present]) */}
           <section aria-label="Project Metadata">
-            <dl className="m-0 border-t border-neutral-200 grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8 py-8 px-1">
+            <dl
+              className={`m-0 border-t border-neutral-200 grid grid-cols-2 ${
+                headlineGear ? 'md:grid-cols-5' : 'md:grid-cols-4'
+              } gap-6 md:gap-8 py-8 px-1`}
+            >
               <div>
                 <dt className="block font-mono-tech text-xs text-neutral-400 mb-2">
                   Client / Artist
@@ -684,6 +700,17 @@ const ProjectDetailModal: React.FC<ProjectModalProps> = ({
                   {releaseDateDisplay}
                 </dd>
               </div>
+
+              {headlineGear && (
+                <div data-modal-headline-gear="true" className="col-span-2 md:col-span-1">
+                  <dt className="block font-mono-tech text-xs text-neutral-400 mb-2">
+                    Gear
+                  </dt>
+                  <dd className="m-0 text-[15px] md:text-base text-neutral-900 font-normal leading-snug break-keep">
+                    {headlineGear}
+                  </dd>
+                </div>
+              )}
             </dl>
           </section>
 

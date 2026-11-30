@@ -1619,7 +1619,7 @@ const WorkSection: React.FC = () => {
         <header className="mb-5 sm:mb-6 md:mb-8 px-1">
           <div
             ref={headerRef}
-            className={`section-choreo ${isHeaderVisible ? 'is-inview' : ''} flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-5 mb-4 sm:mb-5 md:mb-6`}
+            className={`section-choreo ${isHeaderVisible ? 'is-inview' : ''} flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-5 mb-3 sm:mb-5 md:mb-6`}
           >
             <div>
               <p className="font-mono-tech text-[11px] uppercase tracking-[0.16em] text-neutral-400 mb-2 choreo-fade">
@@ -1637,14 +1637,14 @@ const WorkSection: React.FC = () => {
               </div>
             </div>
 
-            {/* Secondary Controls: Admin-Only Image Crop Adjuster + Category Filter + [CINEMA VIEW | INDEX LIST] + [16:9 WIDE | 9:16 VERTICAL] */}
-            <div className="flex flex-wrap items-center gap-2.5 choreo-fade" style={{ transitionDelay: '180ms' }}>
+            {/* Secondary Controls: Admin-Only Image Crop Adjuster + Mobile 1-Row Compact Bar (Desktop Full Labels Preserved) */}
+            <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 sm:gap-2.5 w-full md:w-auto choreo-fade" style={{ transitionDelay: '180ms' }}>
               {isEditMode && viewMode === 'cinema' && (
                 <button
                   type="button"
                   onClick={() => setIsCropAdjustMode((prev) => !prev)}
                   title="각 썸네일을 드래그하여 크롭 위치를 맞추거나 가로/세로 카드 배치를 전환합니다"
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-[11px] font-mono-tech uppercase tracking-[0.08em] border transition-colors cursor-pointer ${
+                  className={`self-start sm:self-auto inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-[11px] font-mono-tech uppercase tracking-[0.08em] border transition-colors cursor-pointer ${
                     isFramingActive
                       ? 'bg-neutral-950 text-white border-neutral-950 shadow-sm'
                       : 'bg-[#F4F4F2] text-neutral-700 border-black/8 hover:border-neutral-950 hover:text-neutral-950'
@@ -1654,75 +1654,95 @@ const WorkSection: React.FC = () => {
                 </button>
               )}
 
-              <select
-                aria-label="Filter works by category"
-                value={activeCategory}
-                onChange={(e) => setActiveCategory(e.target.value)}
-                className="rounded-lg bg-[#F4F4F2] text-neutral-900 border border-black/8 px-3.5 py-2 text-[11px] font-mono-tech uppercase tracking-[0.1em] focus:outline-none focus:border-neutral-950 cursor-pointer"
-              >
-                {availableCategories.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat === 'All' ? 'All Categories' : cat}
-                  </option>
-                ))}
-              </select>
-
               <div
-                role="group"
-                aria-label="View layout"
-                className="inline-flex items-center rounded-lg bg-[#F4F4F2] p-1 border border-black/8"
+                data-mobile-compact-controls="true"
+                className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 sm:gap-2.5 w-full md:w-auto"
               >
-                <button
-                  type="button"
-                  onClick={() => setViewMode('cinema')}
-                  className={`px-3 py-1.5 rounded-md text-[11px] font-mono-tech uppercase tracking-[0.1em] transition-colors cursor-pointer ${
-                    viewMode === 'cinema'
-                      ? 'bg-neutral-950 text-white'
-                      : 'text-neutral-600 hover:text-neutral-950'
-                  }`}
+                <select
+                  aria-label="Filter works by category"
+                  value={activeCategory}
+                  onChange={(e) => setActiveCategory(e.target.value)}
+                  className="flex-1 min-w-0 sm:flex-none rounded-lg bg-[#F4F4F2] text-neutral-900 border border-black/8 px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-[10.5px] sm:text-[11px] font-mono-tech uppercase tracking-[0.06em] sm:tracking-[0.1em] truncate focus:outline-none focus:border-neutral-950 cursor-pointer"
                 >
-                  Cinema View
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setViewMode('list')}
-                  className={`px-3 py-1.5 rounded-md text-[11px] font-mono-tech uppercase tracking-[0.1em] transition-colors cursor-pointer ${
-                    viewMode === 'list'
-                      ? 'bg-neutral-950 text-white'
-                      : 'text-neutral-600 hover:text-neutral-950'
-                  }`}
-                >
-                  Index List
-                </button>
-              </div>
+                  {availableCategories.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat === 'All' ? 'All Categories' : cat}
+                    </option>
+                  ))}
+                </select>
 
-              <div
-                role="group"
-                aria-label="Format filter"
-                className="inline-flex items-center rounded-lg bg-[#F4F4F2] p-1 border border-black/8"
-              >
-                <button
-                  type="button"
-                  onClick={() => setFormatFilter('horizontal')}
-                  className={`px-3 py-1.5 rounded-md text-[11px] font-mono-tech uppercase tracking-[0.1em] transition-colors cursor-pointer ${
-                    formatFilter === 'horizontal'
-                      ? 'bg-neutral-950 text-white'
-                      : 'text-neutral-600 hover:text-neutral-950'
-                  }`}
+                <div
+                  role="group"
+                  aria-label="Format filter"
+                  className="inline-flex shrink-0 items-center rounded-lg bg-[#F4F4F2] p-0.5 sm:p-1 border border-black/8 sm:order-3"
                 >
-                  16:9 Wide ({horizontalTrackCount})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setFormatFilter('vertical')}
-                  className={`px-3 py-1.5 rounded-md text-[11px] font-mono-tech uppercase tracking-[0.1em] transition-colors cursor-pointer ${
-                    formatFilter === 'vertical'
-                      ? 'bg-neutral-950 text-white'
-                      : 'text-neutral-600 hover:text-neutral-950'
-                  }`}
+                  <button
+                    type="button"
+                    onClick={() => setFormatFilter('horizontal')}
+                    aria-label={`16:9 Wide (${horizontalTrackCount})`}
+                    className={`px-2 sm:px-3 py-1 sm:py-1.5 rounded-md text-[10.5px] sm:text-[11px] font-mono-tech uppercase tracking-[0.04em] sm:tracking-[0.1em] transition-colors cursor-pointer ${
+                      formatFilter === 'horizontal'
+                        ? 'bg-neutral-950 text-white'
+                        : 'text-neutral-600 hover:text-neutral-950'
+                    }`}
+                  >
+                    <span className="sm:hidden">16:9</span>
+                    <span className="hidden sm:inline">16:9 Wide ({horizontalTrackCount})</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFormatFilter('vertical')}
+                    aria-label={`9:16 Vertical (${verticalTrackCount})`}
+                    className={`px-2 sm:px-3 py-1 sm:py-1.5 rounded-md text-[10.5px] sm:text-[11px] font-mono-tech uppercase tracking-[0.04em] sm:tracking-[0.1em] transition-colors cursor-pointer ${
+                      formatFilter === 'vertical'
+                        ? 'bg-neutral-950 text-white'
+                        : 'text-neutral-600 hover:text-neutral-950'
+                    }`}
+                  >
+                    <span className="sm:hidden">9:16</span>
+                    <span className="hidden sm:inline">9:16 Vertical ({verticalTrackCount})</span>
+                  </button>
+                </div>
+
+                <div
+                  role="group"
+                  aria-label="View layout"
+                  className="inline-flex shrink-0 items-center rounded-lg bg-[#F4F4F2] p-0.5 sm:p-1 border border-black/8 sm:order-2"
                 >
-                  9:16 Vertical ({verticalTrackCount})
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('cinema')}
+                    aria-label="Cinema View"
+                    title="Cinema View"
+                    className={`px-2 sm:px-3 py-1 sm:py-1.5 rounded-md text-[11px] font-mono-tech uppercase tracking-[0.1em] transition-colors cursor-pointer inline-flex items-center justify-center ${
+                      viewMode === 'cinema'
+                        ? 'bg-neutral-950 text-white'
+                        : 'text-neutral-600 hover:text-neutral-950'
+                    }`}
+                  >
+                    <svg className="w-3.5 h-3.5 sm:hidden" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                      <rect x="1.5" y="3" width="13" height="10" rx="1.8" />
+                      <path d="M5 10.5h6" strokeLinecap="round" />
+                    </svg>
+                    <span className="hidden sm:inline">Cinema View</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('list')}
+                    aria-label="Index List"
+                    title="Index List"
+                    className={`px-2 sm:px-3 py-1 sm:py-1.5 rounded-md text-[11px] font-mono-tech uppercase tracking-[0.1em] transition-colors cursor-pointer inline-flex items-center justify-center ${
+                      viewMode === 'list'
+                        ? 'bg-neutral-950 text-white'
+                        : 'text-neutral-600 hover:text-neutral-950'
+                    }`}
+                  >
+                    <svg className="w-3.5 h-3.5 sm:hidden" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                      <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" strokeLinecap="round" />
+                    </svg>
+                    <span className="hidden sm:inline">Index List</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
