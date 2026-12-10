@@ -88,26 +88,30 @@ const Navbar: React.FC<NavbarProps> = ({
     <>
       {/* Full-Bleed Minimal Floating Header: Wordmark (Left) + MENU Pill (Right) */}
       <header
-        className={`fixed top-3.5 sm:top-4 md:top-5 inset-x-0 z-[160] px-4 sm:px-6 md:px-8 lg:px-10 pointer-events-none flex items-center justify-between transition-all duration-[1500ms] ease-[cubic-bezier(0.23,1,0.32,1)] ${
+        className={`fixed top-3.5 sm:top-4 md:top-5 inset-x-0 z-[160] px-4 sm:px-6 md:px-8 lg:px-10 min-h-[34px] sm:min-h-[38px] pointer-events-none flex items-center ${
+          isPortfolioOnly ? 'justify-end' : 'justify-between'
+        } transition-all duration-[1500ms] ease-[cubic-bezier(0.23,1,0.32,1)] ${
           isIntroActive ? 'opacity-0 -translate-y-4' : 'opacity-100 translate-y-0'
         }`}
       >
-        {/* Top-Left: Clean TWOONG STUDIO Wordmark (Public Editorial Header) */}
-        <div
-          className={`pointer-events-auto inline-flex items-center transition-all duration-300 ${
-            showLightPillWordmark
-              ? 'px-3.5 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-black/12 shadow-sm text-[#0A0A0B]'
-              : 'py-1 text-white drop-shadow-[0_1px_10px_rgba(0,0,0,0.42)]'
-          }`}
-        >
-          <a
-            href="#home"
-            onClick={(e) => handleNavigate(e, 'home', 'TWOONG STUDIO', 0)}
-            className="font-display text-[20px] sm:text-[23px] md:text-[26px] leading-none tracking-[0.02em] uppercase hover:opacity-75 transition-opacity select-none"
+        {/* Top-Left: Clean TWOONG STUDIO Wordmark (Public Editorial Header, hidden on /cv portfolio-only route) */}
+        {!isPortfolioOnly && (
+          <div
+            className={`pointer-events-auto inline-flex items-center transition-all duration-300 ${
+              showLightPillWordmark
+                ? 'px-3.5 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-black/12 shadow-sm text-[#0A0A0B]'
+                : 'py-1 text-white drop-shadow-[0_1px_10px_rgba(0,0,0,0.42)]'
+            }`}
           >
-            TWOONG STUDIO
-          </a>
-        </div>
+            <a
+              href="#home"
+              onClick={(e) => handleNavigate(e, 'home', 'TWOONG STUDIO', 0)}
+              className="font-display text-[20px] sm:text-[23px] md:text-[26px] leading-none tracking-[0.02em] uppercase hover:opacity-75 transition-opacity select-none"
+            >
+              TWOONG STUDIO
+            </a>
+          </div>
+        )}
 
         {/* Top-Right: Compact Rounded MENU Pill (`72px × 28px`) */}
         <div className="pointer-events-auto">
