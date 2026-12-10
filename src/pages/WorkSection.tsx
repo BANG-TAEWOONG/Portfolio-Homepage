@@ -984,7 +984,11 @@ const ListArchiveRow: React.FC<ListArchiveRowProps> = ({
   );
 };
 
-const WorkSection: React.FC = () => {
+interface WorkSectionProps {
+  isPortfolioOnly?: boolean;
+}
+
+const WorkSection: React.FC<WorkSectionProps> = ({ isPortfolioOnly = false }) => {
   const { items: workItems, loading, error } = useWorkItems();
   const { texts, updateText, isEditMode } = useSiteTexts();
 
@@ -2000,6 +2004,7 @@ const WorkSection: React.FC = () => {
         navDirection={navDirection}
         focalPoint={selectedWork ? getFocalForWork(selectedWork) : undefined}
         isVerticalOverride={selectedWork ? checkIsVertical(selectedWork) : undefined}
+        isPortfolioOnly={isPortfolioOnly}
       />
     </div>
   );

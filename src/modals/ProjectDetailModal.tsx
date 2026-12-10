@@ -37,6 +37,7 @@ export interface ProjectModalProps {
   navDirection: 'next' | 'prev' | 'init';
   focalPoint?: string;
   isVerticalOverride?: boolean;
+  isPortfolioOnly?: boolean;
 }
 
 interface StillEntryState {
@@ -196,6 +197,7 @@ const ProjectDetailModal: React.FC<ProjectModalProps> = ({
   navDirection,
   focalPoint,
   isVerticalOverride,
+  isPortfolioOnly = false,
 }) => {
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const [isPlayingVideo, setIsPlayingVideo] = useState(false);
@@ -547,14 +549,20 @@ const ProjectDetailModal: React.FC<ProjectModalProps> = ({
           className={`w-full px-3 sm:px-5 md:px-7 lg:px-9 pt-4 md:pt-6 pb-32 ${storyTransitionClass}`}
         >
           {/* 1. Header Bar Inside Case Study */}
-          <header className="flex items-center justify-between gap-4 pb-4 md:pb-6">
-            <button
-              type="button"
-              onClick={triggerSmoothClose}
-              className="font-display text-xl sm:text-2xl md:text-[26px] tracking-tight uppercase text-neutral-950 hover:opacity-70 transition-opacity cursor-pointer"
-            >
-              TWOONG STUDIO
-            </button>
+          <header
+            className={`flex items-center ${
+              isPortfolioOnly ? 'justify-end' : 'justify-between'
+            } gap-4 pb-4 md:pb-6`}
+          >
+            {!isPortfolioOnly && (
+              <button
+                type="button"
+                onClick={triggerSmoothClose}
+                className="font-display text-xl sm:text-2xl md:text-[26px] tracking-tight uppercase text-neutral-950 hover:opacity-70 transition-opacity cursor-pointer"
+              >
+                TWOONG STUDIO
+              </button>
+            )}
 
             <div className="flex items-center gap-2 sm:gap-2.5">
               <div className="inline-flex items-center gap-2 rounded-full bg-[#F4F4F2] px-4 py-1.5 font-mono-tech text-[11px] uppercase text-neutral-600 border border-black/5">

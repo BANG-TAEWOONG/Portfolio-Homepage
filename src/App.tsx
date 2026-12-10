@@ -564,7 +564,7 @@ const AppContent: React.FC = () => {
             key={`work-${routeEnterKeys.work}`}
             className={routeEnterKeys.work > 0 ? 'animate-route-arrive' : ''}
           >
-            <WorkSection />
+            <WorkSection isPortfolioOnly={isPortfolioOnlyMode} />
           </div>
         </section>
 
