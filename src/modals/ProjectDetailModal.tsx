@@ -334,21 +334,14 @@ const ProjectDetailModal: React.FC<ProjectModalProps> = ({
     return resolveCaseStudyStages(selectedWork);
   }, [selectedWork]);
 
-  // 7. True Film `CREDITS` list (only explicitly entered credits + `use_tools` pipeline if entered — omit section if empty)
+  // 7. True Film `CREDITS` list (strictly explicit crew/people credits — `Tools` renders in the top Project Metadata grid)
   const creditsList = useMemo(() => {
-    if (!selectedWork) return [];
-    const base =
-      selectedWork.credits && selectedWork.credits.length > 0
-        ? [...selectedWork.credits]
-        : [];
-    const formattedTools = formatToolsPipeline(selectedWork.tools);
-    if (
-      formattedTools.length > 0 &&
-      !base.some((c) => /^(tools|post\s*\/\s*tools)$/i.test(c.role.trim()))
-    ) {
-      base.push({ role: 'Tools', name: formattedTools.join(', ') });
+    if (!selectedWork || !selectedWork.credits || selectedWork.credits.length === 0) {
+      return [];
     }
-    return base;
+    return selectedWork.credits.filter(
+      (c) => !/^(tools|post\s*\/\s*tools)$/i.test(c.role.trim())
+    );
   }, [selectedWork]);
 
   const previewMedia = useMemo(() => {
@@ -363,6 +356,19 @@ const ProjectDetailModal: React.FC<ProjectModalProps> = ({
   const editorialDescription = resolveEditorialDescription(selectedWork);
   const resolvedFocal = focalPoint || selectedWork.focalPoint || '50% 50%';
   const headlineGear = summarizeHeadlineGear(selectedWork.setup);
+  const formattedTools = formatToolsPipeline(selectedWork.tools);
+  const fallbackToolsFromCredits =
+    formattedTools.length === 0 && selectedWork.credits
+      ? selectedWork.credits
+          .filter((c) => /^(tools|post\s*\/\s*tools)$/i.test(c.role.trim()))
+          .map((c) => c.name.trim())
+          .filter(Boolean)
+      : [];
+  const headlineTools = (
+    formattedTools.length > 0 ? formattedTools : fallbackToolsFromCredits
+  ).join(', ');
+  const hasBothGearAndTools = Boolean(headlineGear && headlineTools);
+  const hasSingleTechMeta = Boolean(headlineGear) !== Boolean(headlineTools);
 
   const clientDisplay =
     getClientArtistDisplay(selectedWork) || 'Original Project';
@@ -658,12 +664,12 @@ const ProjectDetailModal: React.FC<ProjectModalProps> = ({
             </div>
           </section>
 
-          {/* 4. Top Metadata Hairline Grid (`Client` | `Category` | `Format` | `Release Date` | `Gear`[1-2 representative items if present]) */}
+          {/* 4. Top Metadata Hairline Grid (`Client` | `Category` | `Format` | `Release Date` + `Gear` / `Tools`) */}
           <section aria-label="Project Metadata">
             <dl
               className={`m-0 border-t border-neutral-200 grid grid-cols-2 ${
-                headlineGear ? 'md:grid-cols-5' : 'md:grid-cols-4'
-              } gap-6 md:gap-8 py-8 px-1`}
+                hasSingleTechMeta ? 'md:grid-cols-5' : 'md:grid-cols-4'
+              } gap-x-6 gap-y-6 md:gap-x-8 md:gap-y-7 py-8 px-1`}
             >
               <div>
                 <dt className="block font-mono-tech text-xs text-neutral-400 mb-2">
@@ -702,12 +708,29 @@ const ProjectDetailModal: React.FC<ProjectModalProps> = ({
               </div>
 
               {headlineGear && (
-                <div data-modal-headline-gear="true" className="col-span-2 md:col-span-1">
+                <div
+                  data-modal-headline-gear="true"
+                  className={hasBothGearAndTools ? 'col-span-2 md:col-span-2' : 'col-span-2 md:col-span-1'}
+                >
                   <dt className="block font-mono-tech text-xs text-neutral-400 mb-2">
                     Gear
                   </dt>
                   <dd className="m-0 text-[15px] md:text-base text-neutral-900 font-normal leading-snug break-keep">
                     {headlineGear}
+                  </dd>
+                </div>
+              )}
+
+              {headlineTools && (
+                <div
+                  data-modal-headline-tools="true"
+                  className={hasBothGearAndTools ? 'col-span-2 md:col-span-2' : 'col-span-2 md:col-span-1'}
+                >
+                  <dt className="block font-mono-tech text-xs text-neutral-400 mb-2">
+                    Tools
+                  </dt>
+                  <dd className="m-0 text-[15px] md:text-base text-neutral-900 font-normal leading-snug break-keep">
+                    {headlineTools}
                   </dd>
                 </div>
               )}
@@ -800,7 +823,7 @@ const ProjectDetailModal: React.FC<ProjectModalProps> = ({
             </section>
           )}
 
-          {/* 7. True Film End `CREDITS` Section (rendered ONLY when explicit credits exist) */}
+          {/* 7. True Film End `CREDITS` Section (rendered ONLY when explicit crew credits exist) */}
           {creditsList.length > 0 && (
             <section
               ref={creditsRef}
@@ -825,20 +848,20 @@ const ProjectDetailModal: React.FC<ProjectModalProps> = ({
                   </div>
                 ))}
               </dl>
-
-              {isMeaningfulValue(selectedWork.videoUrl) && (
-                <div className="mt-10 choreo-fade" style={{ transitionDelay: '220ms' }}>
-                  <a
-                    href={selectedWork.videoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 font-mono-tech text-xs uppercase tracking-[0.12em] text-neutral-500 hover:text-neutral-950 transition-colors"
-                  >
-                    {externalPlatformLabel}
-                  </a>
-                </div>
-              )}
             </section>
+          )}
+
+          {isMeaningfulValue(selectedWork.videoUrl) && (
+            <div className={`${creditsList.length > 0 ? 'mt-10' : 'pt-10 md:pt-14'} px-1`}>
+              <a
+                href={selectedWork.videoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 font-mono-tech text-xs uppercase tracking-[0.12em] text-neutral-500 hover:text-neutral-950 transition-colors"
+              >
+                {externalPlatformLabel}
+              </a>
+            </div>
           )}
 
           {/* 8. Interactive `NEXT STORY` Cinema Card Transition */}
