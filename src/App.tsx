@@ -29,7 +29,28 @@ const detectPortfolioOnlyMode = (): boolean => {
   const params = new URLSearchParams(window.location.search);
   const modeParam = (params.get('mode') || '').toLowerCase();
   const hash = window.location.hash.toLowerCase();
-  return normalizedPath === '/cv' || modeParam === 'cv' || hash === '#cv';
+  if (
+    normalizedPath === '/cv' ||
+    normalizedPath === '/cv.html' ||
+    modeParam === 'cv' ||
+    hash === '#cv'
+  ) {
+    return true;
+  }
+
+  // Automatically enable portfolio-only mode when opened on a separate personal domain
+  const hostname = window.location.hostname.toLowerCase();
+  const isLocalHost =
+    !hostname ||
+    hostname === 'localhost' ||
+    hostname === '127.0.0.1' ||
+    hostname.endsWith('.local');
+  const isMainStudioHost =
+    hostname === 'twoongstudio.vercel.app' ||
+    hostname === 'www.twoongstudio.vercel.app' ||
+    /^portfolio-homepage-[a-z0-9-]+\.vercel\.app$/i.test(hostname);
+
+  return !isLocalHost && !isMainStudioHost;
 };
 
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
@@ -344,6 +365,11 @@ const AppContent: React.FC = () => {
     setIsEditMode,
   } = useSiteTexts();
 
+  // Sync browser tab title cleanly for portfolio-only mode vs main studio homepage
+  useEffect(() => {
+    document.title = isPortfolioOnlyMode ? 'PORTFOLIO' : 'TWOONG STUDIO';
+  }, [isPortfolioOnlyMode]);
+
   // Initialize inertial desktop smooth-scroll engine + top-of-page reset
   useEffect(() => {
     if ('scrollRestoration' in window.history) {
@@ -528,9 +554,11 @@ const AppContent: React.FC = () => {
           aria-hidden="true"
           className="fixed inset-0 z-[9000] pointer-events-none bg-[#0E0E0E] text-white flex flex-col items-center justify-center shadow-2xl animate-nav-curtain"
         >
-          <span className="font-mono-tech text-[10px] tracking-[0.24em] uppercase text-white/45 mb-3 animate-curtain-sub">
-            TWOONG STUDIO
-          </span>
+          {!isPortfolioOnlyMode && (
+            <span className="font-mono-tech text-[10px] tracking-[0.24em] uppercase text-white/45 mb-3 animate-curtain-sub">
+              TWOONG STUDIO
+            </span>
+          )}
           {navCurtainLabel && (
             <div className="overflow-hidden py-1">
               <span className="block font-display text-5xl sm:text-7xl md:text-8xl tracking-tight uppercase text-white select-none animate-curtain-title">
@@ -597,17 +625,19 @@ const AppContent: React.FC = () => {
         )}
       </main>
 
-      {/* Static Grounded Architectural Copyright Bar */}
-      <footer className="pb-8 pt-4 bg-white">
-        <div className="w-full px-3 sm:px-5 md:px-7 lg:px-9 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 font-mono-tech text-[11px] text-neutral-400 tracking-[0.08em]">
-          <p className="cursor-default select-none">
-            &copy; {new Date().getFullYear()} <EditableText textKey="footerCopyright" />. All rights reserved.
-          </p>
-          <p className="select-none uppercase text-[10px] tracking-[0.16em] text-neutral-300">
-            TWOONG STUDIO ARCHIVE
-          </p>
-        </div>
-      </footer>
+      {/* Static Grounded Architectural Copyright Bar (hidden in minimal portfolio-only mode) */}
+      {!isPortfolioOnlyMode && (
+        <footer className="pb-8 pt-4 bg-white">
+          <div className="w-full px-3 sm:px-5 md:px-7 lg:px-9 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 font-mono-tech text-[11px] text-neutral-400 tracking-[0.08em]">
+            <p className="cursor-default select-none">
+              &copy; {new Date().getFullYear()} <EditableText textKey="footerCopyright" />. All rights reserved.
+            </p>
+            <p className="select-none uppercase text-[10px] tracking-[0.16em] text-neutral-300">
+              TWOONG STUDIO ARCHIVE
+            </p>
+          </div>
+        </footer>
+      )}
 
       {/* Thumbnail Crop Position & Orientation Save Bar */}
       {hasChanges && (

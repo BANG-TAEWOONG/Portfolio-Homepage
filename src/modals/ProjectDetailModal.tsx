@@ -65,6 +65,7 @@ interface ModalThumbnailProps {
   variant: 'poster' | 'compact';
   className?: string;
   objectPosition?: string;
+  isPortfolioOnly?: boolean;
 }
 
 const ModalThumbnail: React.FC<ModalThumbnailProps> = ({
@@ -74,6 +75,7 @@ const ModalThumbnail: React.FC<ModalThumbnailProps> = ({
   variant,
   className = '',
   objectPosition,
+  isPortfolioOnly = false,
 }) => {
   const candidates = useMemo(
     () => buildThumbnailCandidates(item),
@@ -127,7 +129,7 @@ const ModalThumbnail: React.FC<ModalThumbnailProps> = ({
             }}
           />
           <div className="relative z-10 flex items-center justify-between gap-2 font-mono-tech text-[9px] tracking-[0.16em] uppercase text-white/45">
-            <span>TWOONG</span>
+            <span>{isPortfolioOnly ? 'PORTFOLIO' : 'TWOONG'}</span>
             <span>{isVertical ? '9:16' : '16:9'}</span>
           </div>
           <div className="relative z-10">
@@ -152,7 +154,7 @@ const ModalThumbnail: React.FC<ModalThumbnailProps> = ({
 
         <div className="relative z-10 flex items-center justify-between gap-4">
           <span className="font-mono-tech text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-white/40">
-            TWOONG STUDIO // ARCHIVE
+            {isPortfolioOnly ? 'PORTFOLIO // ARCHIVE' : 'TWOONG STUDIO // ARCHIVE'}
           </span>
           <span className="font-mono-tech text-[10px] sm:text-[11px] tracking-[0.18em] uppercase text-white/65 px-2.5 py-1 rounded bg-white/[0.06] border border-white/10">
             {slateFormatLabel}
@@ -436,6 +438,7 @@ const ProjectDetailModal: React.FC<ProjectModalProps> = ({
           priority
           variant="poster"
           objectPosition={resolvedFocal}
+          isPortfolioOnly={isPortfolioOnly}
           className="w-full h-full object-cover transition-transform duration-1000 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.025]"
         />
 
@@ -912,6 +915,7 @@ const ProjectDetailModal: React.FC<ProjectModalProps> = ({
                     item={nextWork}
                     isVertical={nextIsVertical}
                     variant="compact"
+                    isPortfolioOnly={isPortfolioOnly}
                     className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
                   />
                 </div>

@@ -139,6 +139,7 @@ interface WorkThumbnailProps {
   variant?: 'card' | 'compact';
   className?: string;
   objectPosition?: string;
+  isPortfolioOnly?: boolean;
   onDimensionsDetected?: (workId: string, naturalWidth: number, naturalHeight: number) => void;
 }
 
@@ -149,6 +150,7 @@ const WorkThumbnail: React.FC<WorkThumbnailProps> = ({
   variant = 'card',
   className = '',
   objectPosition = '50% 50%',
+  isPortfolioOnly = false,
   onDimensionsDetected,
 }) => {
   const candidates = useMemo(
@@ -207,7 +209,7 @@ const WorkThumbnail: React.FC<WorkThumbnailProps> = ({
             }}
           />
           <div className="relative z-10 flex items-center justify-between gap-2 font-mono-tech text-[9px] tracking-[0.18em] uppercase text-white/45">
-            <span>TWOONG STUDIO</span>
+            <span>{isPortfolioOnly ? 'PORTFOLIO' : 'TWOONG STUDIO'}</span>
             <span>{slateFormatLabel}</span>
           </div>
           <div className="relative z-10">
@@ -237,7 +239,7 @@ const WorkThumbnail: React.FC<WorkThumbnailProps> = ({
 
         <div className="relative z-10 flex items-center justify-between gap-3 pt-6">
           <span className="font-mono-tech text-[10px] tracking-[0.22em] uppercase text-white/40">
-            TWOONG STUDIO
+            {isPortfolioOnly ? 'PORTFOLIO' : 'TWOONG STUDIO'}
           </span>
           <span className="font-mono-tech text-[10px] tracking-[0.18em] uppercase text-white/65 px-2.5 py-0.5 rounded bg-white/[0.06] border border-white/10">
             {slateFormatLabel}
@@ -422,6 +424,7 @@ interface WidescreenStoryCardProps {
   isAutoPreviewActive?: boolean;
   isCascadeResetting?: boolean;
   cascadeDelayMs?: number;
+  isPortfolioOnly?: boolean;
   onUpdateFocal: (id: string, pos: string) => void;
   onToggleOrientation: (id: string) => void;
   onDimensionsDetected: (id: string, w: number, h: number) => void;
@@ -442,6 +445,7 @@ const WidescreenStoryCard: React.FC<WidescreenStoryCardProps> = ({
   isAutoPreviewActive = false,
   isCascadeResetting = false,
   cascadeDelayMs = 0,
+  isPortfolioOnly = false,
   onUpdateFocal,
   onToggleOrientation,
   onDimensionsDetected,
@@ -579,6 +583,7 @@ const WidescreenStoryCard: React.FC<WidescreenStoryCardProps> = ({
           priority={priority}
           variant="card"
           objectPosition={focalPoint}
+          isPortfolioOnly={isPortfolioOnly}
           onDimensionsDetected={onDimensionsDetected}
           className="w-full h-full object-cover transition-transform duration-1000 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.03]"
         />
@@ -679,6 +684,7 @@ interface VerticalReelCardProps {
   isAutoPreviewActive?: boolean;
   isCascadeResetting?: boolean;
   cascadeDelayMs?: number;
+  isPortfolioOnly?: boolean;
   onUpdateFocal: (id: string, pos: string) => void;
   onToggleOrientation: (id: string) => void;
   onDimensionsDetected: (id: string, w: number, h: number) => void;
@@ -693,6 +699,7 @@ const VerticalReelCard: React.FC<VerticalReelCardProps> = ({
   isAutoPreviewActive = false,
   isCascadeResetting = false,
   cascadeDelayMs = 0,
+  isPortfolioOnly = false,
   onUpdateFocal,
   onToggleOrientation,
   onDimensionsDetected,
@@ -773,6 +780,7 @@ const VerticalReelCard: React.FC<VerticalReelCardProps> = ({
         isVertical
         variant="card"
         objectPosition={focalPoint}
+        isPortfolioOnly={isPortfolioOnly}
         onDimensionsDetected={onDimensionsDetected}
         className="w-full h-full object-cover transition-transform duration-1000 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.03]"
       />
@@ -1888,6 +1896,7 @@ const WorkSection: React.FC<WorkSectionProps> = ({ isPortfolioOnly = false }) =>
                     isAutoPreviewActive={activeMobilePreviewId === item.id}
                     isCascadeResetting={isCascadeResetting}
                     cascadeDelayMs={isCascadeStaggerActive ? Math.min(idx, 7) * 125 : 0}
+                    isPortfolioOnly={isPortfolioOnly}
                     onUpdateFocal={handleUpdateFocal}
                     onToggleOrientation={handleToggleOrientation}
                     onDimensionsDetected={handleDimensionsDetected}
@@ -1915,6 +1924,7 @@ const WorkSection: React.FC<WorkSectionProps> = ({ isPortfolioOnly = false }) =>
                       isAutoPreviewActive={activeMobilePreviewId === item.id}
                       isCascadeResetting={isCascadeResetting}
                       cascadeDelayMs={isCascadeStaggerActive ? Math.min(idx, 9) * 105 : 0}
+                      isPortfolioOnly={isPortfolioOnly}
                       onUpdateFocal={handleUpdateFocal}
                       onToggleOrientation={handleToggleOrientation}
                       onDimensionsDetected={handleDimensionsDetected}
@@ -1987,6 +1997,7 @@ const WorkSection: React.FC<WorkSectionProps> = ({ isPortfolioOnly = false }) =>
                 priority={true}
                 variant="compact"
                 objectPosition={getFocalForWork(hoveredListRow)}
+                isPortfolioOnly={isPortfolioOnly}
                 className="w-full h-full object-cover"
               />
             </div>
