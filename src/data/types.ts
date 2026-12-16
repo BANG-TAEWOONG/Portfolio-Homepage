@@ -38,25 +38,3 @@ export interface WorkItem {
   stills?: string[];
   credits?: CreditItem[];
 }
-
-export interface Skill {
-  name: string;
-  level: number; // 0-100
-}
-
-export interface SkillItem {
-  category: string; // Capabilities, Tools, Equipment
-  filter: string;   // Director, Sony, Adobe...
-  name: string;     // Scenario, A7S3...
-  level: number;    // 1-5
-  order?: number;
-  hidden?: boolean;
-  brand?: string;
-  model?: string;
-  description?: string;
-  keyComponents?: string;
-  quantity?: number;
-  condition?: string;
-  remark?: string;
-  owned?: boolean;
-}

@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { smoothScrollTo } from '../integrations/smoothScroll';
 import { useSiteTexts } from '../integrations/useSiteTexts';
 
 interface NavbarProps {

@@ -58,33 +58,6 @@ export const getVideoPlatform = (url: string): VideoPlatform => {
 };
 
 /**
- * 플랫폼별 최적화된 임베드 URL 반환
- */
-export const getYouTubeEmbedUrl = (url: string): string => {
-    if (!url) return '';
-
-    // 1. YouTube
-    const ytId = getYouTubeId(url);
-    if (ytId) {
-        return `https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0&modestbranding=1&playsinline=1`;
-    }
-
-    // 2. Instagram
-    const instaId = getInstagramId(url);
-    if (instaId) {
-        return `https://www.instagram.com/p/${instaId}/embed/`;
-    }
-
-    // 3. Vimeo
-    const vimeoId = getVimeoId(url);
-    if (vimeoId) {
-        return `https://player.vimeo.com/video/${vimeoId}?autoplay=1`;
-    }
-
-    return url;
-};
-
-/**
  * 플랫폼별 썸네일 이미지 URL 생성
  */
 export const getYouTubeThumbnail = (url: string): string => {

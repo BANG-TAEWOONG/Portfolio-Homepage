@@ -1,5 +1,5 @@
 import Papa from 'papaparse';
-import { WorkItem, Category, WorkType, SkillItem, CreditItem } from '../data/types';
+import { WorkItem, Category, WorkType, CreditItem } from '../data/types';
 import { getYouTubeThumbnail, isVerticalVideoUrl } from './youtubeParser';
 import {
     cleanFieldValue,
@@ -26,21 +26,6 @@ const GOOGLE_SHEET_BASE_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1v
 const WORK_PROJECT_EXPORT_URL = `https://docs.google.com/spreadsheets/d/${WORK_SPREADSHEET_ID}/export?format=csv&gid=0`;
 const GOOGLE_SHEET_CSV_URL = `${GOOGLE_SHEET_BASE_URL}?output=csv`;
 
-// 스킬/역량 데이터 (`02_Capabilities`) 실시간 내보내기 URL + pub 백업
-const SKILL_DB_GID = '865936350';
-const WORK_SKILLS_EXPORT_URL = `https://docs.google.com/spreadsheets/d/${WORK_SPREADSHEET_ID}/export?format=csv&gid=${SKILL_DB_GID}`;
-const GOOGLE_SHEET_SKILLS_URL = `${GOOGLE_SHEET_BASE_URL}?gid=${SKILL_DB_GID}&output=csv`;
-
-// Tools 데이터 (`03_Tools`) 실시간 내보내기 URL + pub 백업
-const TOOLS_GID = '2121398315';
-const WORK_TOOLS_EXPORT_URL = `https://docs.google.com/spreadsheets/d/${WORK_SPREADSHEET_ID}/export?format=csv&gid=${TOOLS_GID}`;
-const GOOGLE_SHEET_TOOLS_URL = `${GOOGLE_SHEET_BASE_URL}?gid=${TOOLS_GID}&output=csv`;
-
-// Equipment 데이터 (`04_Equipment`) 실시간 내보내기 URL + pub 백업
-const EQUIPMENT_GID = '1277913603';
-const WORK_EQUIPMENT_EXPORT_URL = `https://docs.google.com/spreadsheets/d/${WORK_SPREADSHEET_ID}/export?format=csv&gid=${EQUIPMENT_GID}`;
-const GOOGLE_SHEET_OLD_EQUIPMENT_URL = `${GOOGLE_SHEET_BASE_URL}?gid=${EQUIPMENT_GID}&output=csv`;
-
 // 사이트 텍스트 시트 GID 및 URL (`work` 시트의 실시간 내보내기 API)
 const SITE_TEXTS_GID = '877199329';
 const SITE_TEXTS_SHEET_URL = `https://docs.google.com/spreadsheets/d/${WORK_SPREADSHEET_ID}/export?format=csv&gid=${SITE_TEXTS_GID}`;
@@ -56,30 +41,6 @@ const GOOGLE_SHEET_CREDITS_URL = `https://docs.google.com/spreadsheets/d/${WORK_
 
 // 프로젝트 시트의 행 데이터 타입 (Raw Data — 기존 15개 컬럼 + 선택적 확장 컬럼)
 type RawSheetRow = Record<string, string | undefined>;
-
-// 스킬(Capabilities) 시트의 행 데이터 타입 (Raw Data)
-// 실제 시트 컬럼: id, hidden, source_table, group, skill_name, level, remark
-interface SkillSheetRow {
-    id: string;
-    hidden: string;
-    source_table: string;
-    group: string;
-    skill_name: string;
-    level: string;
-    remark?: string;
-}
-
-// Tools 시트의 행 데이터 타입 (Raw Data)
-interface ToolSheetRow {
-    id: string;
-    hidden: string;
-    source_table: string;
-    group: string;
-    vendor: string;
-    tool_name: string;
-    level: string;
-    remark: string;
-}
 
 // ----------------------------------------------------------------------
 // 3. 헬퍼 함수 (데이터 변환 및 유틸리티)
@@ -404,189 +365,6 @@ export const fetchWorkItems = async (): Promise<WorkItem[]> => {
     const fallback = await parseWorkCsvFromUrl(GOOGLE_SHEET_CSV_URL);
     return fallback || [];
 };
-
-/**
- * 스킬/역량 목록(Skill Items) 가져오기 (`02_Capabilities`)
- * - level > 0 && hidden !== TRUE 항목만 로드 (실시간 export 우선 -> pub 백업)
- */
-export const fetchSkillsData = async (): Promise<SkillItem[]> => {
-    const parseSkillsFromUrl = (url: string): Promise<SkillItem[] | null> =>
-        new Promise((resolve) => {
-            Papa.parse(addCacheBuster(url), {
-                download: true,
-                header: true,
-                transformHeader: (h: string) => h.trim(),
-                complete: (results) => {
-                    try {
-                        const rows = results.data as SkillSheetRow[];
-                        const skills: SkillItem[] = rows
-                            .filter((row) => {
-                                const lvl = parseInt(row.level, 10) || 0;
-                                return Boolean(
-                                    row.skill_name &&
-                                    row.skill_name.trim() &&
-                                    (!row.hidden || row.hidden.trim().toUpperCase() !== 'TRUE') &&
-                                    lvl > 0
-                                );
-                            })
-                            .map((row) => ({
-                                category: 'Capabilities',
-                                filter: row.group,
-                                name: row.skill_name,
-                                level: parseInt(row.level, 10) || 0,
-                                hidden: false,
-                            }));
-                        resolve(skills);
-                    } catch (err) {
-                        console.error('Error parsing skills:', err);
-                        resolve(null);
-                    }
-                },
-                error: (err) => {
-                    console.error('Fetch error (skills):', err);
-                    resolve(null);
-                },
-            });
-        });
-
-    const primary = await parseSkillsFromUrl(WORK_SKILLS_EXPORT_URL);
-    if (primary && primary.length > 0) return primary;
-
-    const fallback = await parseSkillsFromUrl(GOOGLE_SHEET_SKILLS_URL);
-    return fallback || [];
-};
-
-/**
- * Tools 목록 가져오기 (`03_Tools`)
- * - level > 0 && hidden !== TRUE 항목만 로드 (실시간 export 우선 -> pub 백업)
- */
-export const fetchToolsData = async (): Promise<SkillItem[]> => {
-    const parseToolsFromUrl = (url: string): Promise<SkillItem[] | null> =>
-        new Promise((resolve) => {
-            Papa.parse(addCacheBuster(url), {
-                download: true,
-                header: true,
-                transformHeader: (h: string) => h.trim(),
-                complete: (results) => {
-                    try {
-                        const rows = results.data as ToolSheetRow[];
-                        const tools: SkillItem[] = rows
-                            .filter((row) => {
-                                const lvl = parseInt(row.level, 10) || 0;
-                                return Boolean(
-                                    row.tool_name &&
-                                    row.tool_name.trim() &&
-                                    (!row.hidden || row.hidden.trim().toUpperCase() !== 'TRUE') &&
-                                    lvl > 0
-                                );
-                            })
-                            .map((row) => ({
-                                category: 'Tools',
-                                filter: row.group,
-                                name: row.tool_name,
-                                level: parseInt(row.level, 10) || 0,
-                                hidden: false,
-                            }));
-                        resolve(tools);
-                    } catch (err) {
-                        console.error('Error parsing tools:', err);
-                        resolve(null);
-                    }
-                },
-                error: (err) => {
-                    console.error('Fetch error (tools):', err);
-                    resolve(null);
-                },
-            });
-        });
-
-    const primary = await parseToolsFromUrl(WORK_TOOLS_EXPORT_URL);
-    if (primary && primary.length > 0) return primary;
-
-    const fallback = await parseToolsFromUrl(GOOGLE_SHEET_TOOLS_URL);
-    return fallback || [];
-};
-
-/**
- * Equipment 목록 가져오기 (`04_Equipment` 단일 마스터 소스)
- * - 주력 대표 제품군(`level > 0`)만 표시 (실시간 export 우선 -> pub 백업)
- */
-export const fetchEquipmentData = async (): Promise<SkillItem[]> => {
-    const parseEquipmentFromUrl = (url: string): Promise<SkillItem[] | null> =>
-        new Promise((resolve) => {
-            Papa.parse(addCacheBuster(url), {
-                download: true,
-                header: true,
-                transformHeader: (h: string) => h.trim(),
-                complete: (results) => {
-                    try {
-                        const rows = results.data as any[];
-                        const items: SkillItem[] = rows
-                            .filter((row) => {
-                                const name = row.name || '';
-                                const hidden = row.hidden?.trim().toUpperCase() === 'TRUE';
-                                const lvl = parseInt(row.level, 10) || 0;
-                                return Boolean(name && !hidden && lvl > 0);
-                            })
-                            .map((row) => {
-                                const brand = row.brand?.trim() || '';
-                                const model = row.name?.trim() || '';
-                                const displayName =
-                                    !brand ||
-                                    model.startsWith(brand) ||
-                                    model === 'Mobile Cinema Rig'
-                                        ? model
-                                        : `${brand} ${model}`;
-
-                                const grp = row.group?.trim() || '';
-                                let filter = 'Accessories';
-                                if (grp === 'Camera' || grp === 'Lens' || grp === 'Drone') {
-                                    filter = 'Camera';
-                                } else if (grp === 'Lighting') {
-                                    filter = 'Lighting';
-                                } else if (grp === 'Gimbal' || grp === 'Tripod' || grp === 'Movement') {
-                                    filter = 'Stabilizer & Rigs';
-                                }
-
-                                const lvl = parseInt(row.level, 10) || 0;
-                                const remark = row.remark?.trim() || '';
-
-                                return {
-                                    category: 'Equipment',
-                                    filter,
-                                    name: displayName.trim(),
-                                    level: lvl,
-                                    hidden: false,
-                                    brand,
-                                    model,
-                                    description: remark,
-                                    keyComponents: '',
-                                    quantity: 1,
-                                    condition: '',
-                                    remark,
-                                    owned: remark.includes('보유') || lvl >= 5,
-                                };
-                            });
-                        resolve(items);
-                    } catch (err) {
-                        console.error('Error parsing equipment data:', err);
-                        resolve(null);
-                    }
-                },
-                error: (err) => {
-                    console.error('Fetch error (equipment data):', err);
-                    resolve(null);
-                },
-            });
-        });
-
-    const primary = await parseEquipmentFromUrl(WORK_EQUIPMENT_EXPORT_URL);
-    if (primary && primary.length > 0) return primary;
-
-    const fallback = await parseEquipmentFromUrl(GOOGLE_SHEET_OLD_EQUIPMENT_URL);
-    return fallback || [];
-};
-
 
 // ----------------------------------------------------------------------
 // 사이트 텍스트 시트 행 타입 (key | value)

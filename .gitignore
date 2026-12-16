@@ -35,3 +35,7 @@ dist-ssr
 local_preview.html
 .agents
 AGENTS.md
+
+# Python cache
+__pycache__/
+*.py[cod]
