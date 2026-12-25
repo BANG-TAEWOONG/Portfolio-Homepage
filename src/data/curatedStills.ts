@@ -3,6 +3,41 @@
  * Eliminates YouTube's auto-selected blurry dance mid-frames and end-credit slates.
  */
 export const CURATED_PROJECT_STILLS: Record<string, string[]> = {
+  "pj_26_025": [
+    "/stills/pj_26_025_1.jpg",
+    "/stills/pj_26_025_2.jpg",
+    "/stills/pj_26_025_3.jpg"
+  ],
+  "pj_26_024": [
+    "/stills/pj_26_024_1.jpg",
+    "/stills/pj_26_024_2.jpg",
+    "/stills/pj_26_024_3.jpg"
+  ],
+  "pj_26_023": [
+    "/stills/pj_26_023_1.jpg",
+    "/stills/pj_26_023_2.jpg",
+    "/stills/pj_26_023_3.jpg"
+  ],
+  "pj_26_022": [
+    "/stills/pj_26_022_1.jpg",
+    "/stills/pj_26_022_2.jpg",
+    "/stills/pj_26_022_3.jpg"
+  ],
+  "pj_26_021": [
+    "/stills/pj_26_021_1.jpg",
+    "/stills/pj_26_021_2.jpg",
+    "/stills/pj_26_021_3.jpg"
+  ],
+  "pj_26_020": [
+    "/stills/pj_26_020_1.jpg",
+    "/stills/pj_26_020_2.jpg",
+    "/stills/pj_26_020_3.jpg"
+  ],
+  "pj_26_019": [
+    "/stills/pj_26_019_1.jpg",
+    "/stills/pj_26_019_2.jpg",
+    "/stills/pj_26_019_3.jpg"
+  ],
   "pj_26_018": [
     "/stills/pj_26_018_1.jpg",
     "/stills/pj_26_018_2.jpg",
